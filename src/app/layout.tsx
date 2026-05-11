@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html className="dark" lang="en">
+    <html className="dark scroll-smooth" lang="en">
       <body className="bg-background text-on-surface selection:bg-primary selection:text-on-primary">
         {children}
       </body>

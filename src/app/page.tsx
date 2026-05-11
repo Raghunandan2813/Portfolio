@@ -7,25 +7,62 @@ import { Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import LaptopHero from "@/components/LaptopHero";
 import Workstation from "@/components/Workstation";
+import ProjectCarousel from "@/components/ProjectCarousel";
+import ChatAbout from "@/components/ChatAbout";
+import EmailContact from "@/components/EmailContact";
+import BentoTechStack from "@/components/BentoTechStack";
+/* ── Reveal on Scroll Component ── */
+function Reveal({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-1000 ease-out transform ${isVisible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-20 scale-95"
+        }`}
+    >
+      {children}
+    </div>
+  );
+}
 
 /* ── Global Background: Particle Sphere ── */
 function HeroVisual() {
   const pointsRef = useRef<THREE.Points>(null);
-  
+
   const [positions, colors] = useMemo(() => {
     const count = 2000; // Reduced slightly for performance with cubes
     const pos = new Float32Array(count * 3);
     const cols = new Float32Array(count * 3);
-    
+
     for (let i = 0; i < count; i++) {
       const phi = Math.acos(-1 + (2 * i) / count);
       const theta = Math.sqrt(count * Math.PI) * phi;
-      
+
       const r = 1.5 + Math.random() * 0.3; // Large sphere
       pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
       pos[i * 3 + 2] = r * Math.cos(phi);
-      
+
       const mix = i / count;
       cols[i * 3] = 0;
       cols[i * 3 + 1] = 0.9 * (1 - mix) + 0.3 * mix;
@@ -55,7 +92,7 @@ function HeroVisual() {
 /* ── Global Background: Floating Code Cubes (Now Full Screen) ── */
 function GlobalCubes() {
   const groupRef = useRef<THREE.Group>(null);
-  
+
   const cubes = useMemo(() => {
     const arr = [];
     for (let i = 0; i < 80; i++) { // More cubes
@@ -77,7 +114,7 @@ function GlobalCubes() {
     if (groupRef.current) {
       groupRef.current.rotation.y += dt * 0.05;
       const time = state.clock.getElapsedTime();
-      
+
       groupRef.current.children.forEach((child, i) => {
         const c = cubes[i];
         if (c) {
@@ -94,8 +131,8 @@ function GlobalCubes() {
       {cubes.map((c, i) => (
         <mesh key={i} position={c.pos}>
           <boxGeometry args={[c.size, c.size, c.size]} />
-          <meshStandardMaterial 
-            color={c.isWireframe ? "#00f0ff" : "#7c3aed"} 
+          <meshStandardMaterial
+            color={c.isWireframe ? "#00f0ff" : "#7c3aed"}
             wireframe={c.isWireframe}
             transparent
             opacity={0.5} // Lower opacity for background
@@ -104,6 +141,48 @@ function GlobalCubes() {
           />
         </mesh>
       ))}
+    </group>
+  );
+}
+
+function FloatingCubes() {
+  const groupRef = useRef<THREE.Group>(null);
+
+  useFrame((state, dt) => {
+    if (groupRef.current) {
+      const time = state.clock.getElapsedTime();
+      groupRef.current.children.forEach((child, i) => {
+        if (child instanceof THREE.Mesh) {
+          child.position.y += Math.sin(time * 1.5 + i) * 0.002;
+          child.rotation.x += dt * 0.5;
+          child.rotation.y += dt * 0.2;
+        }
+      });
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      <mesh position={[-2, 1, 0]}>
+        <boxGeometry args={[0.6, 0.6, 0.6]} />
+        <meshPhongMaterial color="#00f0ff" shininess={100} transparent opacity={0.7} emissive="#00f0ff" emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[2, -1, -1]}>
+        <boxGeometry args={[0.8, 0.8, 0.8]} />
+        <meshPhongMaterial color="#ff007f" shininess={100} transparent opacity={0.7} emissive="#ff007f" emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[1, 2, 1]}>
+        <boxGeometry args={[0.4, 0.4, 0.4]} />
+        <meshPhongMaterial color="#00f0ff" shininess={100} transparent opacity={0.7} emissive="#00f0ff" emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[-1, -2, 2]}>
+        <boxGeometry args={[0.5, 0.5, 0.5]} />
+        <meshPhongMaterial color="#7c3aed" shininess={100} transparent opacity={0.7} emissive="#7c3aed" emissiveIntensity={0.5} />
+      </mesh>
+      <mesh position={[0, 0, -2]}>
+        <boxGeometry args={[1.0, 1.0, 1.0]} />
+        <meshPhongMaterial color="#ff007f" shininess={100} transparent opacity={0.7} emissive="#ff007f" emissiveIntensity={0.5} />
+      </mesh>
     </group>
   );
 }
@@ -155,23 +234,55 @@ function Project3Visual() {
 }
 
 export default function Home() {
+  const [bootStage, setBootStage] = useState(0);
+
+  useEffect(() => {
+    if (bootStage !== 2) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+    return () => { document.body.style.overflow = "auto"; };
+  }, [bootStage]);
+
   return (
     <>
       {/* Portfolio Content */}
       <div className="opacity-100">
-        {/* TopNavBar */}
-        <nav className="fixed top-0 w-full z-50 bg-black/60 backdrop-blur-xl border-b border-white/5 shadow-[0_0_20px_rgba(0,0,0,0.5)]">
-          <div className="flex justify-between items-center px-6 md:px-margin-desktop py-4 max-w-[1440px] mx-auto">
-            <span className="font-sans text-xl font-bold text-white tracking-tight">RK.DEV</span>
-            <div className="hidden md:flex items-center gap-8">
-              <a className="text-white border-b-2 border-white pb-1 font-sans text-sm font-medium" href="#hero">Home</a>
-              <a className="text-gray-400 hover:text-white transition-colors font-sans text-sm font-medium" href="#about">About</a>
-              <a className="text-gray-400 hover:text-white transition-colors font-sans text-sm font-medium" href="#projects">Projects</a>
-              <a className="text-gray-400 hover:text-white transition-colors font-sans text-sm font-medium" href="#pipeline">Experience</a>
-              <a className="text-gray-400 hover:text-white transition-colors font-sans text-sm font-medium" href="#contact">Contact</a>
+        <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50 bg-black/80 backdrop-blur-md border border-zinc-800 rounded-full shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+          <div className="flex justify-between items-center px-8 py-3">
+            {/* Logo */}
+            <div className="flex items-center gap-2">
+              <span className="text-white font-sans font-bold text-lg tracking-wider">RK.DEV</span>
+              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
             </div>
-            <div className="flex items-center gap-4">
-              <a href="#contact" className="bg-white text-black px-5 py-2 rounded-lg font-bold text-sm hover:bg-gray-200 transition-all">Hire Me</a>
+
+            {/* Nav Links */}
+            <div className={`hidden md:flex items-center gap-8 font-sans text-sm font-medium ${bootStage !== 2 ? 'pointer-events-none opacity-50' : 'transition-all'}`}>
+              <a className="text-white hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#hero">Home</a>
+              <a className="text-gray-400 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#about">About</a>
+              <a className="text-gray-400 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#projects">Projects</a>
+              <a className="text-gray-400 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#contact">Contact</a>
+            </div>
+
+            {/* Action Button & Socials */}
+            <div className={`flex items-center gap-6 ${bootStage !== 2 ? 'pointer-events-none opacity-50' : 'transition-all'}`}>
+              {/* Social Icons */}
+              <div className="hidden sm:flex items-center gap-4 text-gray-400">
+                <a href="https://github.com/Raghunandan2813" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="GitHub">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5-.73 1.02-1.08 2.25-1 3.5 0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+                </a>
+                <a href="https://www.linkedin.com/in/raghunandan-kumar-730747253/" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="LinkedIn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                </a>
+                <a href="https://x.com/Raghuna00720939" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="X">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+                </a>
+              </div>
+
+              <a href="#contact" className="bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20">
+                Hire Me
+              </a>
             </div>
           </div>
         </nav>
@@ -200,142 +311,51 @@ export default function Home() {
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(0,240,255,0.05)_0%,_transparent_70%)]"></div>
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(124,58,237,0.03)_0%,_transparent_50%)]"></div>
             </div>
-            
+
             {/* Full Screen 3D Workstation */}
             <div className="w-full h-full relative z-10">
               <Canvas camera={{ position: [0, 1, 3], fov: 45 }} shadows>
                 <ambientLight intensity={0.2} />
                 <pointLight position={[10, 10, 10]} intensity={1.5} castShadow />
                 <Suspense fallback={null}>
-                  <Workstation />
+                  <Workstation bootStage={bootStage} setBootStage={setBootStage} />
                 </Suspense>
               </Canvas>
             </div>
           </section>
 
           {/* About Section */}
-          <section id="about" className="relative py-32 px-6 md:px-24 grid md:grid-cols-2 gap-16 items-center bg-transparent">
-            {/* Left Side: VS Code Terminal */}
-            <div className="glass-pane rounded-xl overflow-hidden border border-white/10 shadow-2xl h-[450px] bg-zinc-900/50 relative z-10">
-              <div className="bg-zinc-800 px-4 py-3 flex gap-2">
-                <div className="w-3 h-3 rounded-[50%] bg-red-500/50"></div>
-                <div className="w-3 h-3 rounded-[50%] bg-yellow-500/50"></div>
-                <div className="w-3 h-3 rounded-[50%] bg-green-500/50"></div>
-                <span className="ml-4 font-mono text-xs text-gray-500">bash — 80x24</span>
-              </div>
-              <div className="p-6 font-mono text-sm text-white leading-relaxed overflow-y-auto h-[calc(100%-40px)]">
-                <div className="mb-4"><span className="text-cyan-400">$</span> whoami</div>
-                <div className="mb-6 text-gray-300">Raghunandan Kumar: A Full Stack Developer based in the digital ether. I specialize in turning complex logic into seamless experiences.</div>
-                
-                <div className="mb-4"><span className="text-cyan-400">$</span> cat skills.json</div>
-                <div className="mb-6 text-gray-300">
-                  <span className="text-yellow-300">{"{"}</span><br />
-                  &nbsp;&nbsp;<span className="text-purple-400">&quot;frontend&quot;</span>: <span className="text-green-300">[&quot;React&quot;, &quot;Next.js&quot;, &quot;Tailwind&quot;]</span>,<br />
-                  &nbsp;&nbsp;<span className="text-purple-400">&quot;backend&quot;</span>: <span className="text-green-300">[&quot;Node.js&quot;, &quot;Python&quot;, &quot;Go&quot;]</span>,<br />
-                  &nbsp;&nbsp;<span className="text-purple-400">&quot;ai&quot;</span>: <span className="text-green-300">[&quot;LangChain&quot;, &quot;RAG&quot;, &quot;PromptEng&quot;]</span><br />
-                  <span className="text-yellow-300">{"}"}</span>
-                </div>
-                
-                <div className="mt-8 terminal-cursor text-cyan-400 font-bold">$ ready_</div>
-              </div>
-            </div>
-            
-            {/* Right Side: Replaced specific visual with a message or kept it empty to let global background shine */}
-            <div className="h-[450px] relative z-10 flex flex-col justify-center">
-              <div className="mb-4 inline-block px-3 py-1 bg-white/5 border border-white/10 rounded-full w-fit">
-                <span className="text-xs font-mono text-purple-400">SYSTEM_COMPONENTS</span>
-              </div>
-              <h3 className="text-3xl font-bold text-white mb-4">Modular Architecture</h3>
-              <p className="text-gray-400 leading-relaxed max-w-md">
-                The floating cubes you see in the background represent the modular, scalable components I build. Each block is a service, a component, or an API working in harmony.
-              </p>
-            </div>
+          <section id="about" className="relative py-32 px-6 md:px-24 bg-transparent">
+            <Reveal>
+              <ChatAbout />
+            </Reveal>
+          </section>
+
+          {/* Tech Stack Section */}
+          <section id="tech-stack" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
+            <Reveal>
+              <BentoTechStack />
+            </Reveal>
           </section>
 
           {/* Projects Section (3D Tilted Grid) */}
           <section id="projects" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
-            <div className="relative z-10 max-w-[1440px] mx-auto">
-              <div className="mb-16">
-                <span className="text-xs font-mono text-cyan-400">PORTFOLIO.EXE</span>
-                <h2 className="text-4xl md:text-5xl font-bold font-sans text-white mt-2">Featured Projects</h2>
+            <Reveal>
+              <div className="relative z-10 max-w-[1440px] mx-auto">
+                <div className="mb-16">
+                  <span className="text-xs font-mono text-cyan-400">PORTFOLIO.EXE</span>
+                  <h2 className="text-4xl md:text-5xl font-bold font-sans text-white mt-2">Featured Projects</h2>
+                  <ProjectCarousel />
+                </div>
               </div>
-              
-              <div className="grid md:grid-cols-3 gap-12 [perspective:1000px]">
-                
-                {/* Project 1: Tilted Left */}
-                <div className="glass-pane rounded-xl border border-white/10 p-6 bg-zinc-900/30 transition-all duration-500 group [transform:rotateY(15deg)_rotateX(5deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_scale(1.05)] hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] hover:z-20">
-                  <div className="w-full h-48 bg-zinc-800/50 rounded-lg mb-6 overflow-hidden">
-                    <Canvas camera={{ position: [0, 0, 2], fov: 45 }}>
-                      <ambientLight intensity={0.5} />
-                      <pointLight position={[10, 10, 10]} intensity={1} />
-                      <Suspense fallback={null}>
-                        <Project1Visual />
-                      </Suspense>
-                    </Canvas>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">AI Code Reviewer</h3>
-                  <p className="text-gray-400 text-sm mb-4 leading-relaxed">
-                    Automated pull request reviewer using LLMs to detect bugs and suggest optimizations.
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">Next.js</span>
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">LangChain</span>
-                  </div>
-                  <a href="#" className="text-sm text-white font-bold flex items-center gap-1 hover:gap-2 transition-all">
-                    View Repository <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                  </a>
-                </div>
+            </Reveal>
+          </section>
 
-                {/* Project 2: Center (Flat) */}
-                <div className="glass-pane rounded-xl border border-white/10 p-6 bg-zinc-900/30 transition-all duration-500 group [transform:rotateY(0deg)_rotateX(5deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_scale(1.05)] hover:shadow-[0_0_30px_rgba(124,58,237,0.2)] hover:z-20">
-                  <div className="w-full h-48 bg-zinc-800/50 rounded-lg mb-6 overflow-hidden">
-                    <Canvas camera={{ position: [0, 0, 2.5], fov: 45 }}>
-                      <ambientLight intensity={0.5} />
-                      <pointLight position={[10, 10, 10]} intensity={1} />
-                      <Suspense fallback={null}>
-                        <Project2Visual />
-                      </Suspense>
-                    </Canvas>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-purple-400 transition-colors">Distributed Queue</h3>
-                  <p className="text-gray-400 text-sm mb-4 leading-relaxed">
-                    High-performance distributed task queue built in Go with Redis as the broker.
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">Go</span>
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">Redis</span>
-                  </div>
-                  <a href="#" className="text-sm text-white font-bold flex items-center gap-1 hover:gap-2 transition-all">
-                    View Repository <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                  </a>
-                </div>
-
-                {/* Project 3: Tilted Right */}
-                <div className="glass-pane rounded-xl border border-white/10 p-6 bg-zinc-900/30 transition-all duration-500 group [transform:rotateY(-15deg)_rotateX(5deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)_scale(1.05)] hover:shadow-[0_0_30px_rgba(16,185,129,0.2)] hover:z-20">
-                  <div className="w-full h-48 bg-zinc-800/50 rounded-lg mb-6 overflow-hidden">
-                    <Canvas camera={{ position: [0, 0, 2], fov: 45 }}>
-                      <ambientLight intensity={0.5} />
-                      <pointLight position={[10, 10, 10]} intensity={1} />
-                      <Suspense fallback={null}>
-                        <Project3Visual />
-                      </Suspense>
-                    </Canvas>
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-green-400 transition-colors">Smart Search</h3>
-                  <p className="text-gray-400 text-sm mb-4 leading-relaxed">
-                    RAG-based search engine for technical documentation using vector embeddings.
-                  </p>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">Python</span>
-                    <span className="text-xs bg-white/5 px-2 py-1 rounded text-gray-300">Pinecone</span>
-                  </div>
-                  <a href="#" className="text-sm text-white font-bold flex items-center gap-1 hover:gap-2 transition-all">
-                    View Repository <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                  </a>
-                </div>
-
-              </div>
-            </div>
+          {/* Contact Section */}
+          <section id="contact" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
+            <Reveal>
+              <EmailContact />
+            </Reveal>
           </section>
 
         </main>

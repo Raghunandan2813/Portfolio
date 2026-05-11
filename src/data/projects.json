@@ -1,0 +1,50 @@
+[
+  {
+    "name": "AI-Interview-Coach",
+    "description": "A full-stack AI interview preparation platform that helps job seekers practice with realistic voice-based interviews. Powered by Groq LLM, Vapi for voice AI, and real-time face emotion detection.",
+    "html_url": "https://github.com/Raghunandan2813/AI-Interview-Coach",
+    "homepage": "https://interview-with-ai-alpha.vercel.app",
+    "language": "TypeScript",
+    "stars": 1
+  },
+  {
+    "name": "Real-Time-Voice-Chat-WebRTC",
+    "description": "A real-time voice chat application built with WebRTC and Python Socket.IO for signaling. Enables voice calls between two peers over the internet.",
+    "html_url": "https://github.com/Raghunandan2813/Real-Time-Voice-Chat-WebRTC",
+    "homepage": "",
+    "language": "Python",
+    "stars": 0
+  },
+  {
+    "name": "Portfolio",
+    "description": "A professional portfolio website to showcase my projects, skills, and experience.",
+    "html_url": "https://github.com/Raghunandan2813/Portfolio",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
+    "name": "AI-Interview-Coach",
+    "description": "A full-stack AI interview preparation platform that helps job seekers practice with realistic voice-based interviews. Powered by Groq LLM, Vapi for voice AI, and real-time face emotion detection.",
+    "html_url": "https://github.com/Raghunandan2813/AI-Interview-Coach",
+    "homepage": "https://interview-with-ai-alpha.vercel.app",
+    "language": "TypeScript",
+    "stars": 1
+  },
+  {
+    "name": "Real-Time-Voice-Chat-WebRTC",
+    "description": "A real-time voice chat application built with WebRTC and Python Socket.IO for signaling. Enables voice calls between two peers over the internet.",
+    "html_url": "https://github.com/Raghunandan2813/Real-Time-Voice-Chat-WebRTC",
+    "homepage": "",
+    "language": "Python",
+    "stars": 0
+  },
+  {
+    "name": "Portfolio",
+    "description": "A professional portfolio website to showcase my projects, skills, and experience.",
+    "html_url": "https://github.com/Raghunandan2813/Portfolio",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 0
+  }
+]
