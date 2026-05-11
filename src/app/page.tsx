@@ -235,6 +235,15 @@ function Project3Visual() {
 
 export default function Home() {
   const [bootStage, setBootStage] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   useEffect(() => {
     if (bootStage !== 2) {
@@ -249,15 +258,15 @@ export default function Home() {
     <>
       {/* Portfolio Content */}
       <div className="opacity-100">
-        <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50 bg-black/80 backdrop-blur-md border border-zinc-800 rounded-full shadow-[0_0_30px_rgba(0,0,0,0.5)]">
-          <div className="flex justify-between items-center px-8 py-3">
+        <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[95%] md:w-[90%] max-w-5xl z-50 bg-black/80 backdrop-blur-md border border-zinc-800 rounded-2xl md:rounded-full shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+          <div className="flex justify-between items-center px-6 py-3 md:px-8 md:py-3">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <span className="text-white font-sans font-bold text-lg tracking-wider">RK.DEV</span>
+              <span className="text-white font-sans font-bold text-base md:text-lg tracking-wider">RK.DEV</span>
               <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
             </div>
 
-            {/* Nav Links */}
+            {/* Nav Links - Desktop Only */}
             <div className={`hidden md:flex items-center gap-8 font-sans text-sm font-medium ${bootStage !== 2 ? 'pointer-events-none opacity-50' : 'transition-all'}`}>
               <a className="text-white hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#hero">Home</a>
               <a className="text-gray-400 hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" href="#about">About</a>
@@ -266,25 +275,57 @@ export default function Home() {
             </div>
 
             {/* Action Button & Socials */}
-            <div className={`flex items-center gap-6 ${bootStage !== 2 ? 'pointer-events-none opacity-50' : 'transition-all'}`}>
-              {/* Social Icons */}
-              <div className="hidden sm:flex items-center gap-4 text-gray-400">
+            <div className={`flex items-center gap-4 md:gap-6 ${bootStage !== 2 ? 'pointer-events-none opacity-50' : 'transition-all'}`}>
+              {/* Social Icons - Desktop Only */}
+              <div className="hidden md:flex items-center gap-4 text-gray-400">
                 <a href="https://github.com/Raghunandan2813" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="GitHub">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5-.73 1.02-1.08 2.25-1 3.5 0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5-.73 1.02-1.08 2.25-1 3.5 0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
                 </a>
                 <a href="https://www.linkedin.com/in/raghunandan-kumar-730747253/" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="LinkedIn">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-                </a>
-                <a href="https://x.com/Raghuna00720939" target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all" title="X">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
                 </a>
               </div>
 
-              <a href="#contact" className="bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20">
+              {/* Hire Me Button - Desktop */}
+              <a href="#contact" className="hidden md:block bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20">
                 Hire Me
               </a>
+
+              {/* Hire Me Icon - Mobile */}
+              <a href="#contact" className="md:hidden bg-emerald-600 text-white p-2 rounded-full hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20" title="Hire Me">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              </a>
+
+              {/* Menu Button - Mobile */}
+              <button 
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="md:hidden bg-zinc-800 text-white p-2 rounded-full border border-zinc-700 hover:border-emerald-500 transition-all"
+              >
+                {isMenuOpen ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                )}
+              </button>
             </div>
           </div>
+
+          {/* Mobile Dropdown Menu */}
+          {isMenuOpen && (
+            <div className="absolute top-full left-0 w-full md:hidden border border-zinc-800 py-4 px-6 flex flex-col gap-4 font-sans text-sm font-medium bg-black/95 rounded-2xl mt-2 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+              <a className="text-white hover:text-emerald-400 transition-colors" href="#hero" onClick={() => setIsMenuOpen(false)}>Home</a>
+              <a className="text-gray-400 hover:text-white hover:text-emerald-400 transition-colors" href="#about" onClick={() => setIsMenuOpen(false)}>About</a>
+              <a className="text-gray-400 hover:text-white hover:text-emerald-400 transition-colors" href="#projects" onClick={() => setIsMenuOpen(false)}>Projects</a>
+              <a className="text-gray-400 hover:text-white hover:text-emerald-400 transition-colors" href="#contact" onClick={() => setIsMenuOpen(false)}>Contact</a>
+              
+              <hr className="border-zinc-800" />
+              
+              <div className="flex gap-4 text-gray-400 text-xs">
+                <a href="https://github.com/Raghunandan2813" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub</a>
+                <a href="https://www.linkedin.com/in/raghunandan-kumar-730747253/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
+              </div>
+            </div>
+          )}
         </nav>
 
         {/* Global 3D Background Canvas (Now with both particles and cubes) */}
@@ -314,7 +355,7 @@ export default function Home() {
 
             {/* Full Screen 3D Workstation */}
             <div className="w-full h-full relative z-10">
-              <Canvas camera={{ position: [0, 1, 3], fov: 45 }} shadows>
+              <Canvas camera={{ position: isMobile ? [0, 1.5, 4.5] : [0, 1, 3], fov: 45 }} shadows>
                 <ambientLight intensity={0.2} />
                 <pointLight position={[10, 10, 10]} intensity={1.5} castShadow />
                 <Suspense fallback={null}>
@@ -325,21 +366,21 @@ export default function Home() {
           </section>
 
           {/* About Section */}
-          <section id="about" className="relative py-32 px-6 md:px-24 bg-transparent">
+          <section id="about" className="relative py-16 md:py-32 px-6 md:px-24 bg-transparent">
             <Reveal>
               <ChatAbout />
             </Reveal>
           </section>
 
           {/* Tech Stack Section */}
-          <section id="tech-stack" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
+          <section id="tech-stack" className="relative py-16 md:py-32 px-6 md:px-24 bg-transparent overflow-hidden">
             <Reveal>
               <BentoTechStack />
             </Reveal>
           </section>
 
           {/* Projects Section (3D Tilted Grid) */}
-          <section id="projects" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
+          <section id="projects" className="relative py-16 md:py-32 px-6 md:px-24 bg-transparent overflow-hidden">
             <Reveal>
               <div className="relative z-10 max-w-[1440px] mx-auto">
                 <div className="mb-16">
@@ -352,7 +393,7 @@ export default function Home() {
           </section>
 
           {/* Contact Section */}
-          <section id="contact" className="relative py-32 px-6 md:px-24 bg-transparent overflow-hidden">
+          <section id="contact" className="relative py-16 md:py-32 px-6 md:px-24 bg-transparent overflow-hidden">
             <Reveal>
               <EmailContact />
             </Reveal>

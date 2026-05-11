@@ -102,11 +102,15 @@ export default function ChatAbout() {
     }
   ];
 
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
+        if (entry.isIntersecting) {
+          setMessages([]);
+          setHasStarted(false);
+          setTimeout(() => setHasStarted(true), 100);
         }
       },
       { threshold: 0.2 }
@@ -117,7 +121,7 @@ export default function ChatAbout() {
     }
 
     return () => observer.disconnect();
-  }, [hasStarted]);
+  }, []);
 
   useEffect(() => {
     if (!hasStarted) return;
@@ -134,7 +138,7 @@ export default function ChatAbout() {
 
       const typingDuration = nextMsg.sender === "visitor" ? 600 : 1200;
 
-      setTimeout(() => {
+      timeoutRef.current = setTimeout(() => {
         setIsTyping(false);
         setTypingFor(null);
         setMessages((prev) => [...prev, nextMsg]);
@@ -143,14 +147,16 @@ export default function ChatAbout() {
         if (currentMessageIndex < fullConversation.length) {
           const nextNextMsg = fullConversation[currentMessageIndex];
           const delay = nextNextMsg.sender === "visitor" ? 800 : 1500;
-          setTimeout(showNextMessage, delay);
+          timeoutRef.current = setTimeout(showNextMessage, delay);
         }
       }, typingDuration);
     };
 
-    const startTimeout = setTimeout(showNextMessage, 1000);
+    timeoutRef.current = setTimeout(showNextMessage, 1000);
 
-    return () => clearTimeout(startTimeout);
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
   }, [hasStarted]);
 
   useEffect(() => {
